@@ -1,3 +1,4 @@
+using System.Numerics;
 using ImGuiNET;
 using Raylib_cs;
 using rlImGui_cs;
@@ -7,6 +8,7 @@ namespace AlpacaEngine.Editor.Viewport;
 public static class Viewport
 {
     internal static bool IsFocused { get; private set; }
+    internal static bool ShowStatistics { get; set; }
 
     public static void Render()
     {
@@ -21,36 +23,7 @@ public static class Viewport
 
         IsFocused = ImGui.IsWindowFocused();
 
-        ImGui.SetNextItemWidth(180);
-        ImGui.Combo("Preview Resolution", ref EditorState.ResScaleIndex, EditorState.ResScaleLabels, EditorState.ResScaleLabels.Length);
-
-        var mode = (int)Gizmo.Gizmo.Mode;
-        ImGui.SetNextItemWidth(120);
-
-        if (ImGui.Combo("Gizmo", ref mode, "Move\0Rotate\0Scale\0"))
-        {
-            Gizmo.Gizmo.Cancel();
-            Gizmo.Gizmo.Mode = (Gizmo.Gizmo.Operation)mode;
-        }
-
-        ImGui.SameLine();
-
-        if (ImGui.Checkbox("Local", ref Gizmo.Gizmo.Local)) Gizmo.Gizmo.Cancel();
-
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Use local axes instead of world axes. Individual Origins uses each object's local axes; other pivots use the active object's axes.");
-
-        var pivot = (int)Gizmo.Gizmo.Pivot;
-        ImGui.SetNextItemWidth(180);
-
-        if (ImGui.Combo("Pivot", ref pivot, "Selection Center\0Individual Origins\0Active Object\0"))
-        {
-            Gizmo.Gizmo.Cancel();
-            Gizmo.Gizmo.Pivot = (Gizmo.Gizmo.PivotPoint)pivot;
-        }
-
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Selection Center: average world position. Individual Origins: each object's origin. Active Object: last selected origin.");
+        ViewportToolbar.Render();
 
         if (!ImGui.IsWindowCollapsed())
         {
@@ -85,9 +58,28 @@ public static class Viewport
             EditorState.Select(Picking.PickAtMouse(ray), ImGui.GetIO().KeyCtrl);
         }
 
+        if (ShowStatistics) DrawStatistics(imageMin, imageMax);
+
         HandleDelete();
 
         ImGui.End();
+    }
+
+    private static void DrawStatistics(Vector2 imageMin, Vector2 imageMax)
+    {
+        var text = $"FPS: {Raylib.GetFPS()}";
+        var style = ImGui.GetStyle();
+        var position = imageMin + style.WindowPadding;
+        var size = ImGui.CalcTextSize(text) + style.FramePadding * 2;
+        var drawList = ImGui.GetWindowDrawList();
+
+        // Draw over the scene without creating a widget that could intercept viewport clicks.
+        drawList.PushClipRect(imageMin, imageMax, true);
+        drawList.AddRectFilled(position, position + size,
+            ImGui.GetColorU32(EditorTheme.ViewportStatisticsBackground), style.FrameRounding);
+        drawList.AddText(position + style.FramePadding,
+            ImGui.GetColorU32(EditorTheme.ViewportStatisticsText), text);
+        drawList.PopClipRect();
     }
 
     internal static void HandleDelete()

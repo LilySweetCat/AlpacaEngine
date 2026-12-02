@@ -200,10 +200,10 @@ public class ParticleSystemComponent : IComponent
         var b = EmissionOffset + new Vector3(half.X, 0, -half.Y);
         var c = EmissionOffset + new Vector3(half.X, 0, half.Y);
         var d = EmissionOffset + new Vector3(-half.X, 0, half.Y);
-        Raylib.DrawLine3D(a, b, Color.SkyBlue);
-        Raylib.DrawLine3D(b, c, Color.SkyBlue);
-        Raylib.DrawLine3D(c, d, Color.SkyBlue);
-        Raylib.DrawLine3D(d, a, Color.SkyBlue);
+        Raylib.DrawLine3D(a, b, EditorTheme.ParticleEmissionOutline);
+        Raylib.DrawLine3D(b, c, EditorTheme.ParticleEmissionOutline);
+        Raylib.DrawLine3D(c, d, EditorTheme.ParticleEmissionOutline);
+        Raylib.DrawLine3D(d, a, EditorTheme.ParticleEmissionOutline);
     }
 
     public void DrawOnInspector()

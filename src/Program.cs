@@ -169,7 +169,9 @@ internal static class Program
 
         // Cleanup resources
         Managers.ModelManager.UnloadAll();
+        Managers.TextureManager.UnloadAll();
         SceneLighting.Unload();
+        ModelWireframeRenderer.Unload();
         ParticleRenderer.Unload();
         Raylib.UnloadTexture(Hierarchy.GameObjectIcon);
         AssetBrowser.UnloadIcons();

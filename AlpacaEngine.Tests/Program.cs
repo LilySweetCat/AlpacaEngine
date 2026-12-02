@@ -16,6 +16,24 @@ static void Check(bool condition, string message)
     if (!condition) throw new Exception(message);
 }
 
+if (args.Contains("--wireframe-only"))
+{
+    WireframeChecks.Run();
+    return;
+}
+
+if (args.Contains("--component-removal-only"))
+{
+    ComponentRemovalChecks.Run();
+    return;
+}
+
+if (args.Contains("--materials-only"))
+{
+    MaterialChecks.Run();
+    return;
+}
+
 if (args.Contains("--component-lifecycle-only"))
 {
     ComponentLifecycleChecks.Run();
@@ -60,6 +78,7 @@ if (args.Contains("--lighting-only"))
 
 if (!args.Contains("--editor-only"))
 {
+    ComponentRemovalChecks.Run();
     ComponentLifecycleChecks.Run();
     RunAssetBrowserChecks();
     AssetFolderChecks.Run();
@@ -747,3 +766,6 @@ HierarchyChecks.Run();
 DuplicationChecks.Run();
 GizmoPivotChecks.Run();
 ParticleChecks.Run();
+
+MaterialChecks.Run();
+WireframeChecks.Run();

@@ -11,14 +11,16 @@ internal sealed class AssetBrowser
 {
     private static readonly AssetBrowser Main = new();
     private readonly IReadOnlySet<string>? _extensions;
+    private readonly string _pickerTitle;
     private string _search = "";
 
     // A picker filters by its own formats; the main browser shows everything supported.
     private bool IsPicker => _extensions != null;
 
-    internal AssetBrowser(IReadOnlySet<string>? extensions = null)
+    internal AssetBrowser(IReadOnlySet<string>? extensions = null, string pickerTitle = "Select model")
     {
         _extensions = extensions;
+        _pickerTitle = pickerTitle;
     }
 
     internal void OpenPicker(string currentPath)
@@ -27,7 +29,7 @@ internal sealed class AssetBrowser
         _search = "";
         _selectedFile = null;
         _initialPath = currentPath;
-        ImGui.OpenPopup("Select model");
+        ImGui.OpenPopup(_pickerTitle);
     }
 
     private string? _initialPath;
@@ -36,7 +38,7 @@ internal sealed class AssetBrowser
     {
         ImGui.SetNextWindowSize(new Vector2(850, 560), ImGuiCond.FirstUseEver);
 
-        if (!ImGui.BeginPopupModal("Select model")) return null;
+        if (!ImGui.BeginPopupModal(_pickerTitle)) return null;
 
         string? result = null;
         try

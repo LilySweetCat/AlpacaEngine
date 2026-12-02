@@ -89,8 +89,16 @@ public static class EditorState
 
     private static bool ValidObjects(List<GameObject> objects) => objects.All(gameObject =>
         gameObject != null && gameObject.Components != null
-        && gameObject.Components.All(component => component != null)
+        && gameObject.Components.All(component => component != null
+            && (component is not ModelRenderComponent renderer || ValidMaterials(renderer)))
         && (gameObject.Children == null || ValidObjects(gameObject.Children)));
+
+    private static bool ValidMaterials(ModelRenderComponent renderer) => renderer.MaterialOverrides != null
+        && renderer.MaterialOverrides.All(pair => pair.Key >= 0 && pair.Value != null
+            && (pair.Value.BaseColor is not { } color
+                || (ValidChannel(color.X) && ValidChannel(color.Y) && ValidChannel(color.Z) && ValidChannel(color.W))));
+
+    private static bool ValidChannel(float value) => float.IsFinite(value) && value >= 0 && value <= 1;
 
     public static void SaveScene()
     {
@@ -291,6 +299,24 @@ public static class EditorState
         AddGameObject(new GameObject());
     }
 
+    public static void AddModel()
+    {
+        AddGameObject(new GameObject
+        {
+            Name = "Model",
+            Components = [new ModelRenderComponent()]
+        });
+    }
+
+    public static void AddParticle()
+    {
+        AddGameObject(new GameObject
+        {
+            Name = "Particle",
+            Components = [new ParticleSystemComponent()]
+        });
+    }
+
     public static bool HasSunLight => SceneLighting.GetSuns(CurrentScene.GameObjects).Any();
 
     public static void AddSunLight()
@@ -327,6 +353,18 @@ public static class EditorState
         CommandManager.Do(new ChangeValueCommand<List<IComponent>>(
             components => target.Components = components, target.Components,
             [..target.Components, component]));
+    }
+
+    public static void RemoveComponent(GameObject target, IComponent component)
+    {
+        if (!Contains(CurrentScene.GameObjects, target) || !target.Components.Contains(component)) return;
+
+        Inspector.FinishEdit();
+
+        var remaining = new List<IComponent>(target.Components);
+        remaining.Remove(component);
+        CommandManager.Do(new ChangeValueCommand<List<IComponent>>(
+            components => target.Components = components, target.Components, remaining));
     }
 
     public static void DeleteGameObject(GameObject target)

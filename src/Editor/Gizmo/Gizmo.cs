@@ -29,7 +29,6 @@ public static class Gizmo
     private static int _axis;
     private static Vector3 _direction, _planeNormal, _startHit, _position;
     private static float _length, _lastAngle, _angle;
-    private static readonly uint[] Colors = [0xff5b48e5, 0xff38cd83, 0xfff28a45];
 
     // Everything the handle drawing and hit testing needs for one frame.
     private sealed record HandleFrame(
@@ -126,7 +125,7 @@ public static class Gizmo
         var hoveredHandle = FindHoveredHandle(frame, mouse, hovered);
         DrawHandles(frame, hoveredHandle);
 
-        drawList.AddCircleFilled(frame.Origin, 3, 0xffffffff);
+        drawList.AddCircleFilled(frame.Origin, 3, EditorTheme.GizmoCenter);
         drawList.PopClipRect();
 
         // On click, remember the original transform, the 3D mouse point and the gesture plane.
@@ -320,7 +319,8 @@ public static class Gizmo
 
         for (var i = 0; i < 3; i++)
         {
-            var color = (IsDragging ? _axis == i : hoveredHandle == i) ? 0xff55ffffu : Colors[i];
+            var color = (IsDragging ? _axis == i : hoveredHandle == i)
+                ? EditorTheme.GizmoHighlight : EditorTheme.GizmoAxisColors[i];
 
             switch (Mode)
             {
@@ -340,8 +340,12 @@ public static class Gizmo
         {
             var (a, b, c, d) = MovePlaneCorners(frame, i);
 
-            var color = (IsDragging ? _axis == i + 3 : hoveredHandle == i + 3)
-                ? 0x9955ffffu : (Colors[i] & 0x00ffffff) | 0x55000000;
+            var highlighted = IsDragging ? _axis == i + 3 : hoveredHandle == i + 3;
+            var color = highlighted ? EditorTheme.GizmoHighlight : EditorTheme.GizmoAxisColors[i];
+            var opacity = highlighted ? EditorTheme.GizmoPlaneHighlightOpacity : EditorTheme.GizmoPlaneOpacity;
+
+            // Replace the packed color's alpha channel with the plane opacity.
+            color = (color & 0x00ffffff) | ((uint)opacity << 24);
             drawList.AddQuadFilled(a, b, c, d, color);
         }
     }

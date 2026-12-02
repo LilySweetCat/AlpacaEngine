@@ -93,9 +93,9 @@ public static class LogWindow
 
     private static Vector4 GetColor(LogLevel level) => level switch
     {
-        LogLevel.Debug => new Vector4(0.65f, 0.65f, 0.65f, 1),
-        LogLevel.Warning => new Vector4(1, 0.8f, 0.3f, 1),
-        LogLevel.Error => new Vector4(1, 0.4f, 0.4f, 1),
+        LogLevel.Debug => EditorTheme.LogDebug,
+        LogLevel.Warning => EditorTheme.LogWarning,
+        LogLevel.Error => EditorTheme.LogError,
         _ => ImGui.GetStyle().Colors[(int)ImGuiCol.Text]
     };
 }

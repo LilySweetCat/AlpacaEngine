@@ -1,7 +1,9 @@
 using System.Numerics;
+using AlpacaEngine.Editor;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
 using Raylib_cs;
+using AlpacaEngine.Managers;
 
 namespace AlpacaEngine.Rendering;
 
@@ -81,35 +83,67 @@ public static class SceneLighting
             new Vector3(inverse.M31, inverse.M32, inverse.M33));
     }
 
-    public static unsafe void DrawModel(Model model, GameObject owner, Color tint)
+    public static unsafe void DrawModel(Model model, GameObject owner, Color tint,
+        IReadOnlyDictionary<int, MaterialOverride>? overrides = null)
     {
-        if (!_initialized)
+        if (_initialized)
         {
-            Raylib.DrawModel(model, Vector3.Zero, 1f, tint);
-            return;
+            // Native model transforms use OpenGL layout; WorldMatrix uses row vectors.
+            var rows = GetNormalRows(Matrix4x4.Transpose(model.Transform) * owner.WorldMatrix);
+            Raylib.SetShaderValue(_shader, NormalLocations[0], rows.Row0, ShaderUniformDataType.Vec3);
+            Raylib.SetShaderValue(_shader, NormalLocations[1], rows.Row1, ShaderUniformDataType.Vec3);
+            Raylib.SetShaderValue(_shader, NormalLocations[2], rows.Row2, ShaderUniformDataType.Vec3);
         }
 
-        // Model.Transform comes from native raylib in OpenGL layout, whereas
-        // GameObject.WorldMatrix uses System.Numerics row-vector layout.
-        var rows = GetNormalRows(Matrix4x4.Transpose(model.Transform) * owner.WorldMatrix);
-        Raylib.SetShaderValue(_shader, NormalLocations[0], rows.Row0, ShaderUniformDataType.Vec3);
-        Raylib.SetShaderValue(_shader, NormalLocations[1], rows.Row1, ShaderUniformDataType.Vec3);
-        Raylib.SetShaderValue(_shader, NormalLocations[2], rows.Row2, ShaderUniformDataType.Vec3);
-
-        // Models can share cached materials. Restore their shaders so resource ownership
-        // stays with this class and wireframe selection keeps using the default shader.
         var originalShaders = new Shader[model.MaterialCount];
+        var originalAlbedo = new MaterialMap[model.MaterialCount];
+        var albedoIndex = (int)MaterialMapIndex.Albedo;
 
-        for (var i = 0; i < model.MaterialCount; i++)
+        // Model structs still share native material memory. Restore every changed
+        // value before the next object renders or the model is unloaded.
+        for (var slot = 0; slot < model.MaterialCount; slot++)
         {
-            originalShaders[i] = model.Materials[i].Shader;
-            model.Materials[i].Shader = _shader;
+            originalShaders[slot] = model.Materials[slot].Shader;
+            originalAlbedo[slot] = model.Materials[slot].Maps[albedoIndex];
         }
 
-        try { Raylib.DrawModel(model, Vector3.Zero, 1f, tint); }
+        try
+        {
+            for (var slot = 0; slot < model.MaterialCount; slot++)
+            {
+                if (_initialized) model.Materials[slot].Shader = _shader;
+
+                if (overrides == null || !overrides.TryGetValue(slot, out var settings)) continue;
+
+                if (settings.BaseColor is { } color)
+                    model.Materials[slot].Maps[albedoIndex].Color = Raylib.ColorFromNormalized(color);
+
+                if (settings.AlbedoTexturePath is not { } path) continue;
+
+                if (path.Length == 0)
+                {
+                    // Sampling a white texel leaves only the base color.
+                    model.Materials[slot].Maps[albedoIndex].Texture = new Texture2D
+                    {
+                        Id = Rlgl.GetTextureIdDefault(), Width = 1, Height = 1, Mipmaps = 1,
+                        Format = PixelFormat.UncompressedR8G8B8A8
+                    };
+                }
+                else if (TextureManager.TryGet(path, out var texture))
+                {
+                    model.Materials[slot].Maps[albedoIndex].Texture = texture;
+                }
+            }
+
+            Raylib.DrawModel(model, Vector3.Zero, 1f, tint);
+        }
         finally
         {
-            for (var i = 0; i < model.MaterialCount; i++) model.Materials[i].Shader = originalShaders[i];
+            for (var slot = 0; slot < model.MaterialCount; slot++)
+            {
+                model.Materials[slot].Shader = originalShaders[slot];
+                model.Materials[slot].Maps[albedoIndex] = originalAlbedo[slot];
+            }
         }
     }
 
@@ -119,7 +153,7 @@ public static class SceneLighting
         {
             var position = owner.WorldPosition;
             var direction = SunLightSourceComponent.GetDirection(owner);
-            var color = owner == selected ? Color.Yellow : Color.Orange;
+            var color = owner == selected ? EditorTheme.SelectedSunMarker : EditorTheme.SunMarker;
             Raylib.DrawSphereWires(position, SunMarkerRadius, 8, 12, color);
 
             var tip = position + direction;

@@ -37,6 +37,10 @@ public static class Hierarchy
         {
             if (ImGui.MenuItem("Add GameObject")) EditorState.AddGameObject();
 
+            if (ImGui.MenuItem("Add Model")) EditorState.AddModel();
+
+            if (ImGui.MenuItem("Add Particle")) EditorState.AddParticle();
+
             if (ImGui.MenuItem("Add Sun Light", "", false, !EditorState.HasSunLight)) EditorState.AddSunLight();
 
             ImGui.EndPopup();
@@ -254,7 +258,7 @@ public static class Hierarchy
 
         var valid = HierarchyMove.TryCreate(_dragScene, _dragSource, parent, index, out var command, out var error);
         var color = valid ? ImGui.GetColorU32(ImGuiCol.DragDropTarget)
-            : ImGui.GetColorU32(new Vector4(1, 0.35f, 0.3f, 1));
+            : ImGui.GetColorU32(EditorTheme.InvalidDropTarget);
         var drawList = ImGui.GetWindowDrawList();
 
         if (inside) drawList.AddRect(min, max, color, 0, ImDrawFlags.None, 2);

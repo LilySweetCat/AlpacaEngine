@@ -48,15 +48,43 @@ public static class Inspector
             ImGui.DragFloat3("Local Scale", ref target.LocalScale);
             TrackEdit(target, nameof(target.LocalScale), scale, () => target.LocalScale, value => target.LocalScale = value);
 
+            IComponent? componentToRemove = null;
+
             for (var i = 0; i < target.Components.Count; i++)
             {
+                var component = target.Components[i];
+                var expanded = false;
                 ImGui.PushID(i);
 
-                if (ImGui.CollapsingHeader(target.Components[i].GetType().Name, ImGuiTreeNodeFlags.DefaultOpen))
-                    target.Components[i].DrawOnInspector();
+                if (ImGui.BeginTable("ComponentHeader", 2))
+                {
+                    var menuWidth = ImGui.CalcTextSize("...").X + ImGui.GetStyle().FramePadding.X * 2;
+                    ImGui.TableSetupColumn("Component", ImGuiTableColumnFlags.WidthStretch);
+                    ImGui.TableSetupColumn("Menu", ImGuiTableColumnFlags.WidthFixed, menuWidth);
+                    ImGui.TableNextRow();
+                    ImGui.TableNextColumn();
+                    expanded = ImGui.CollapsingHeader(component.GetType().Name, ImGuiTreeNodeFlags.DefaultOpen);
+                    ImGui.TableNextColumn();
+
+                    if (ImGui.Button("...")) ImGui.OpenPopup("ComponentMenu");
+
+                    if (ImGui.BeginPopup("ComponentMenu"))
+                    {
+                        if (ImGui.MenuItem("Remove")) componentToRemove = component;
+
+                        ImGui.EndPopup();
+                    }
+
+                    ImGui.EndTable();
+                }
+
+                if (expanded && componentToRemove != component) component.DrawOnInspector();
 
                 ImGui.PopID();
             }
+
+            // Keep component indices stable while drawing their controls and popup IDs.
+            if (componentToRemove != null) EditorState.RemoveComponent(target, componentToRemove);
 
             if (ImGui.Button("Add Component")) ImGui.OpenPopup("AddComponentPopup");
 

@@ -1,10 +1,34 @@
 using System.Numerics;
 using ImGuiNET;
+using Raylib_cs;
 
 namespace AlpacaEngine.Editor;
 
 internal static class EditorTheme
 {
+    // A translucent background keeps viewport statistics readable over bright scenes.
+    public static readonly Vector4 ViewportStatisticsBackground = new(0, 0, 0, 0.65f);
+    public static readonly Vector4 ViewportStatisticsText = new(1, 1, 1, 1);
+
+    public static readonly Vector4 LogDebug = new(0.65f, 0.65f, 0.65f, 1);
+    public static readonly Vector4 LogWarning = new(1, 0.8f, 0.3f, 1);
+    public static readonly Vector4 LogError = new(1, 0.4f, 0.4f, 1);
+    public static readonly Vector4 InvalidDropTarget = new(1, 0.35f, 0.3f, 1);
+
+    // ImGui packed colors use 0xAABBGGRR; axes are ordered X, Y, Z.
+    public static readonly uint[] GizmoAxisColors = [0xff5b48e5, 0xff38cd83, 0xfff28a45];
+    public const uint GizmoHighlight = 0xff55ffff;
+    public const uint GizmoCenter = 0xffffffff;
+
+    // Packed-color opacity ranges from 0 (transparent) to 255 (opaque).
+    public const byte GizmoPlaneOpacity = 85;
+    public const byte GizmoPlaneHighlightOpacity = 153;
+
+    public static readonly Color SunMarker = Color.Orange;
+    public static readonly Color SelectedSunMarker = Color.Yellow;
+    public static readonly Color SelectedModelWireframe = Color.Orange;
+    public static readonly Color ParticleEmissionOutline = Color.SkyBlue;
+
     public static void Apply(float dpiScale)
     {
         ImGui.StyleColorsDark();
