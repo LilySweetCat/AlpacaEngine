@@ -8,6 +8,8 @@ Explicit requests for a direct answer, full implementation, or a quick fix take 
 
 Before implementing a new feature, ask how the user imagines it working. Start with the next meaningful step, rather than asking her to design the whole feature at once. Connect the idea to the relevant concepts, classes, and methods as the discussion progresses. Explain design patterns only when they solve a concrete problem in the current feature.
 
+Use features to introduce relevant graphics techniques, algorithms, and engine technologies, including older approaches such as BSP when they fit the problem. Explain why a technique exists, its tradeoffs, and how it connects to this engine; do not add technology merely for demonstration.
+
 Use this learning loop:
 1. Invite the user to make a concrete prediction or propose an approach.
 2. Help her choose a small experiment with an observable result.
@@ -39,6 +41,11 @@ For example:
 - Break the code into logical blocks using empty lines and separate methods;
 - Name variables and methods so that their names clearly reflect their purpose;
 - Write code comments in English.
+
+## Editor appearance
+Keep editor appearance settings (colors, opacity, rounding, and spacing) in `src/Editor/EditorTheme.cs` rather than hardcoding them in panels or drawing methods.
+Reuse the current ImGui style colors and sizes when appropriate.
+For custom elements such as viewport overlays, add clearly named values to `EditorTheme` and use them when drawing.
 
 ## Merge Request (MR) Instructions
 Do not create Merge Requests yourself—this should always be done by the user.
