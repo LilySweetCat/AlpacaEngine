@@ -65,6 +65,9 @@ public static class Inspector
                 if (ImGui.MenuItem("ModelRenderComponent"))
                     EditorState.AddComponent(target, new ModelRenderComponent());
 
+                if (ImGui.MenuItem("ParticleSystemComponent"))
+                    EditorState.AddComponent(target, new ParticleSystemComponent());
+
                 ImGui.EndPopup();
             }
 

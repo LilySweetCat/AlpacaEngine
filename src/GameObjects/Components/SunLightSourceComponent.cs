@@ -41,7 +41,9 @@ public class SunLightSourceComponent : IComponent
         ImGui.TextWrapped("Rotation controls the light direction (+Z). Position and scale do not change lighting.");
     }
 
-    public void Process(GameObject gameObject) { }
+    public void Process(GameObject gameObject, float deltaTime) { }
 
-    public void ProcessOnSelected(GameObject gameObject) { }
+    public void Render(GameObject gameObject) { }
+
+    public void RenderOnSelected(GameObject gameObject) { }
 }

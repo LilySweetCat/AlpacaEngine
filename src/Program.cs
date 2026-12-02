@@ -64,6 +64,7 @@ internal static class Program
         // all icons go here
         InitializeIcons();
         SceneLighting.Initialize();
+        ParticleRenderer.Initialize();
 
         Raylib.MaximizeWindow();
         Raylib.SetTargetFPS(60);
@@ -92,6 +93,9 @@ internal static class Program
 
         while (!Raylib.WindowShouldClose())
         {
+            // Update the scene once per frame, independently of camera rendering.
+            EditorState.CurrentScene.Process(Raylib.GetFrameTime());
+
             // ============================================================
             // STAGE 0: Update camera in editor
             // ============================================================
@@ -139,6 +143,7 @@ internal static class Program
             SceneLighting.Prepare(EditorState.CurrentScene);
             RenderGameObjects(EditorState.CurrentScene.GameObjects);
             SceneLighting.DrawGizmos(EditorState.CurrentScene, EditorState.Selected);
+            ParticleRenderer.Draw(EditorState.CurrentScene, EditorState.CurrentCamera);
 
             Raylib.EndMode3D();
             Raylib.EndTextureMode();
@@ -165,6 +170,7 @@ internal static class Program
         // Cleanup resources
         Managers.ModelManager.UnloadAll();
         SceneLighting.Unload();
+        ParticleRenderer.Unload();
         Raylib.UnloadTexture(Hierarchy.GameObjectIcon);
         AssetBrowser.UnloadIcons();
         Raylib.UnloadRenderTexture(EditorState.ViewTexture);

@@ -82,13 +82,18 @@ public class GameObject
 
     public void PopTransform() => Rlgl.PopMatrix();
 
+    public void Process(float deltaTime)
+    {
+        foreach (var component in Components) component.Process(this, deltaTime);
+    }
+
     public void Render()
     {
-        foreach (var component in Components) component.Process(this);
+        foreach (var component in Components) component.Render(this);
     }
 
     public void RenderOnSelected()
     {
-        foreach (var component in Components) component.ProcessOnSelected(this);
+        foreach (var component in Components) component.RenderOnSelected(this);
     }
 }

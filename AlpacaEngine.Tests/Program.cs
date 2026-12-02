@@ -16,6 +16,18 @@ static void Check(bool condition, string message)
     if (!condition) throw new Exception(message);
 }
 
+if (args.Contains("--component-lifecycle-only"))
+{
+    ComponentLifecycleChecks.Run();
+    return;
+}
+
+if (args.Contains("--particles-only"))
+{
+    ParticleChecks.Run();
+    return;
+}
+
 if (args.Contains("--logging-only"))
 {
     LoggingChecks.Run();
@@ -48,6 +60,7 @@ if (args.Contains("--lighting-only"))
 
 if (!args.Contains("--editor-only"))
 {
+    ComponentLifecycleChecks.Run();
     RunAssetBrowserChecks();
     AssetFolderChecks.Run();
 }
@@ -733,3 +746,4 @@ LightingChecks.Run();
 HierarchyChecks.Run();
 DuplicationChecks.Run();
 GizmoPivotChecks.Run();
+ParticleChecks.Run();

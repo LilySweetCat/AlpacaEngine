@@ -48,7 +48,9 @@ public class ModelRenderComponent : IComponent
         }
     }
 
-    public void Process(GameObject gameObject)
+    public void Process(GameObject gameObject, float deltaTime) { }
+
+    public void Render(GameObject gameObject)
     {
         // GameObject's complete WorldMatrix is already active in the renderer.
         if (!TryGetModel(out var model)) return;
@@ -56,7 +58,7 @@ public class ModelRenderComponent : IComponent
         SceneLighting.DrawModel(model, gameObject, Color.White);
     }
 
-    public void ProcessOnSelected(GameObject gameObject)
+    public void RenderOnSelected(GameObject gameObject)
     {
         if (!TryGetModel(out var model)) return;
 

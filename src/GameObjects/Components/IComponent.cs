@@ -5,6 +5,7 @@ namespace AlpacaEngine.GameObjects.Components;
 [JsonPolymorphic]
 [JsonDerivedType(typeof(ModelRenderComponent), "modelRenderer")]
 [JsonDerivedType(typeof(SunLightSourceComponent), "sunLight")]
+[JsonDerivedType(typeof(ParticleSystemComponent), "particleSystem")]
 public interface IComponent
 {
     // Copy editable settings; runtime resources and editor widgets have their own lifetime.
@@ -12,7 +13,9 @@ public interface IComponent
 
     public void DrawOnInspector();
 
-    public void Process(GameObject gameObject);
+    public void Process(GameObject gameObject, float deltaTime);
 
-    public void ProcessOnSelected(GameObject gameObject);
+    public void Render(GameObject gameObject);
+
+    public void RenderOnSelected(GameObject gameObject);
 }
