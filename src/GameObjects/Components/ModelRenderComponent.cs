@@ -12,10 +12,12 @@ public class ModelRenderComponent : IComponent
 {
     public string ModelPath = "";
     public Dictionary<int, MaterialOverride> MaterialOverrides = [];
+    
     private readonly Guid _editId = Guid.NewGuid();
     private readonly AssetBrowser _texturePicker = new(TextureManager.SupportedExtensions, "Select albedo texture");
-    private int _textureSlot;
     private readonly AssetBrowser _modelPicker = new(ModelManager.SupportedExtensions);
+    
+    private int _textureSlot;
 
     public IComponent Copy() => new ModelRenderComponent
     {

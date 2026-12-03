@@ -37,6 +37,7 @@ For example:
 - Add empty lines before and after methods/functions;
 - Add empty lines before and after `for` and `foreach` blocks;
 - Separate logical groups of variable declarations with empty lines; keep related `var` declarations together without empty lines between them;
+- Group fields by access modifier (for example, `public` and `private`), with an empty line between groups. Within each access group, place non-`readonly` fields before `readonly` fields and separate them with an empty line;
 - Don't forget to add comment if you to add magic number;
 - Break the code into logical blocks using empty lines and separate methods;
 - Name variables and methods so that their names clearly reflect their purpose;
