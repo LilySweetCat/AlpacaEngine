@@ -1,6 +1,7 @@
 using System.Numerics;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
+using AlpacaEngine.Managers;
 using Raylib_cs;
 
 namespace AlpacaEngine.Rendering;
@@ -13,8 +14,10 @@ public static class ParticleRenderer
     private static bool _initialized;
     private static int _rightLocation;
     private static int _upLocation;
+    private static int _texturedLocation;
+    private static Texture2D _defaultTexture;
     private static Matrix4x4[] _instances = [];
-    private static readonly List<(Vector3 Position, float Size, Vector4 Color, float Depth)> Visible = [];
+    private static readonly List<(Vector3 Position, float Size, Vector4 Color, float Depth, Texture2D Texture)> Visible = [];
 
     public static unsafe void Initialize()
     {
@@ -31,13 +34,15 @@ public static class ParticleRenderer
         _shader.Locs[(int)ShaderLocationIndex.MatrixModel] = instanceLocation;
         _rightLocation = Raylib.GetShaderLocation(_shader, "cameraRight");
         _upLocation = Raylib.GetShaderLocation(_shader, "cameraUp");
+        _texturedLocation = Raylib.GetShaderLocation(_shader, "hasTexture");
         _mesh = Raylib.GenMeshPlane(1, 1, 1, 1);
         _material = Raylib.LoadMaterialDefault();
         _material.Shader = _shader;
+        _defaultTexture = _material.Maps[(int)MaterialMapIndex.Albedo].Texture;
         _initialized = true;
     }
 
-    public static void Draw(Scene scene, Camera3D camera)
+    public static unsafe void Draw(Scene scene, Camera3D camera)
     {
         if (!_initialized) return;
 
@@ -54,21 +59,6 @@ public static class ParticleRenderer
 
         if (_instances.Length < Visible.Count) Array.Resize(ref _instances, Visible.Count);
 
-        for (var i = 0; i < Visible.Count; i++)
-        {
-            var particle = Visible[i];
-            var position = particle.Position;
-            var color = particle.Color;
-
-            // DrawMeshInstanced accepts native raylib matrices. We use its first two
-            // columns as instance data instead of a transform: position/size and RGBA.
-            _instances[i] = new Matrix4x4(
-                position.X, color.X, 0, 0,
-                position.Y, color.Y, 0, 0,
-                position.Z, color.Z, 0, 0,
-                particle.Size, color.W, 0, 1);
-        }
-
         Raylib.SetShaderValue(_shader, _rightLocation, right, ShaderUniformDataType.Vec3);
         Raylib.SetShaderValue(_shader, _upLocation, up, ShaderUniformDataType.Vec3);
         Rlgl.DrawRenderBatchActive();
@@ -78,10 +68,39 @@ public static class ParticleRenderer
 
         try
         {
-            Raylib.DrawMeshInstanced(_mesh, _material, _instances, Visible.Count);
+            var start = 0;
+
+            while (start < Visible.Count)
+            {
+                var texture = Visible[start].Texture;
+                var end = start;
+
+                // Only batch adjacent textures: grouping all particles by texture would break blending order.
+                while (end < Visible.Count && Visible[end].Texture.Id == texture.Id)
+                {
+                    var particle = Visible[end];
+                    var position = particle.Position;
+                    var color = particle.Color;
+
+                    // The shader uses two native matrix columns as position/size and RGBA data.
+                    _instances[end - start] = new Matrix4x4(
+                        position.X, color.X, 0, 0,
+                        position.Y, color.Y, 0, 0,
+                        position.Z, color.Z, 0, 0,
+                        particle.Size, color.W, 0, 1);
+                    end++;
+                }
+
+                _material.Maps[(int)MaterialMapIndex.Albedo].Texture = texture.Id == 0 ? _defaultTexture : texture;
+                Raylib.SetShaderValue(_shader, _texturedLocation, texture.Id == 0 ? 0 : 1, ShaderUniformDataType.Int);
+                Raylib.DrawMeshInstanced(_mesh, _material, _instances, end - start);
+                start = end;
+            }
         }
         finally
         {
+            // TextureManager owns selected textures; the material must never unload them.
+            _material.Maps[(int)MaterialMapIndex.Albedo].Texture = _defaultTexture;
             Rlgl.EnableBackfaceCulling();
             Rlgl.EnableDepthMask();
             Raylib.EndBlendMode();
@@ -95,6 +114,11 @@ public static class ParticleRenderer
         {
             foreach (var system in owner.Components.OfType<ParticleSystemComponent>())
             {
+                var texture = default(Texture2D);
+
+                if (system.Particles.Count > 0 && !string.IsNullOrWhiteSpace(system.TexturePath))
+                    TextureManager.TryGet(system.TexturePath, out texture);
+
                 foreach (var particle in system.Particles)
                 {
                     var position = particle.VisiblePosition;
@@ -104,7 +128,7 @@ public static class ParticleRenderer
 
                     if (size <= 0 || color.W <= 0 || depth <= 0) continue;
 
-                    Visible.Add((position, size, color, depth));
+                    Visible.Add((position, size, color, depth, texture));
                 }
 
             }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using AlpacaEngine.Commands;
 using AlpacaEngine.Editor;
 using AlpacaEngine.Managers;
@@ -7,7 +8,7 @@ using ImGuiNET;
 
 namespace AlpacaEngine.GameObjects.Components;
 
-public class ParticleSystemComponent : IComponent
+public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
 {
     // A small fixed step keeps prewarm and ordinary simulation on the same path.
     internal const double SimulationStep = 1.0 / 120.0;
@@ -25,8 +26,15 @@ public class ParticleSystemComponent : IComponent
     public float EmissionInterval = 1;
     public Vector2[] SizeOverLifetime = [new(0, 0), new(0.2f, 1), new(1, 1)];
     public Vector2[] AlphaOverLifetime = [new(0, 0), new(0.15f, 1), new(0.8f, 1), new(1, 0)];
-    public Vector4 StartColor = Vector4.One;
-    public Vector4 EndColor = Vector4.One;
+    public string TexturePath = "";
+    public ParticleColorKey[] ColorOverLifetime = [new(0, Vector4.One), new(1, Vector4.One)];
+
+    // Read the original scene format, then migrate it to gradient keys.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vector4? StartColor { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vector4? EndColor { get; set; }
     public bool Prewarm = true;
     public int MaxParticles = 2000;
 
@@ -36,6 +44,8 @@ public class ParticleSystemComponent : IComponent
     private double _pendingTime;
     private double _emissionTime;
     private double _spawnBudget;
+    private readonly AssetBrowser _texturePicker = new(TextureManager.SupportedExtensions, "Select particle texture");
+    private readonly ParticleGradientEditor _gradientEditor = new();
 
     internal IReadOnlyList<Particle> Particles => _particles;
 
@@ -52,11 +62,22 @@ public class ParticleSystemComponent : IComponent
         EmissionInterval = EmissionInterval,
         SizeOverLifetime = [.. SizeOverLifetime],
         AlphaOverLifetime = [.. AlphaOverLifetime],
-        StartColor = StartColor,
-        EndColor = EndColor,
+        TexturePath = TexturePath,
+        ColorOverLifetime = [.. ColorOverLifetime],
         Prewarm = Prewarm,
         MaxParticles = MaxParticles
     };
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (StartColor.HasValue || EndColor.HasValue)
+        {
+            ColorOverLifetime = [new(0, StartColor ?? Vector4.One), new(1, EndColor ?? Vector4.One)];
+        }
+
+        StartColor = null;
+        EndColor = null;
+    }
 
     public void Restart()
     {
@@ -185,9 +206,27 @@ public class ParticleSystemComponent : IComponent
     internal Vector4 GetColor(Particle particle)
     {
         var time = Math.Clamp(particle.Age / particle.Lifetime, 0, 1);
-        var color = Vector4.Lerp(StartColor, EndColor, time);
+        var color = EvaluateColor(ColorOverLifetime, time);
         color.W *= Evaluate(AlphaOverLifetime, time);
         return Vector4.Clamp(color, Vector4.Zero, Vector4.One);
+    }
+
+    internal static Vector4 EvaluateColor(ParticleColorKey[] keys, float time)
+    {
+        if (keys.Length == 0) return Vector4.One;
+
+        if (time <= keys[0].Time) return keys[0].Color;
+
+        for (var i = 1; i < keys.Length; i++)
+        {
+            if (time > keys[i].Time) continue;
+
+            var distance = keys[i].Time - keys[i - 1].Time;
+            var blend = distance > 0 ? (time - keys[i - 1].Time) / distance : 1;
+            return Vector4.Lerp(keys[i - 1].Color, keys[i].Color, blend);
+        }
+
+        return keys[^1].Color;
     }
 
     // World-space particles are drawn together after opaque geometry, without the owner's transform.
@@ -211,6 +250,8 @@ public class ParticleSystemComponent : IComponent
         var target = EditorState.Selected;
 
         if (target == null) return;
+
+        DrawTexturePicker();
 
         var offset = EmissionOffset;
         ImGui.DragFloat3("Emission offset", ref EmissionOffset, 0.1f);
@@ -279,12 +320,44 @@ public class ParticleSystemComponent : IComponent
         EditCurve("Size over lifetime", () => SizeOverLifetime, value => SizeOverLifetime = value, 10);
         EditCurve("Alpha over lifetime", () => AlphaOverLifetime, value => AlphaOverLifetime = value, 1);
 
-        var start = StartColor;
-        ImGui.ColorEdit4("Start color", ref StartColor);
-        Inspector.TrackEdit(target, "Particles.StartColor", start, () => StartColor, value => StartColor = value);
-        var end = EndColor;
-        ImGui.ColorEdit4("End color", ref EndColor);
-        Inspector.TrackEdit(target, "Particles.EndColor", end, () => EndColor, value => EndColor = value);
+        _gradientEditor.Draw(this, target);
+    }
+
+    private void DrawTexturePicker()
+    {
+        ImGui.SeparatorText("Texture");
+        ImGui.TextWrapped(string.IsNullOrWhiteSpace(TexturePath) ? "None (soft circle)" : TexturePath);
+
+        if (ImGui.Button("Select Texture"))
+        {
+            Inspector.FinishEdit();
+            _texturePicker.OpenPicker(TexturePath);
+        }
+
+        if (!string.IsNullOrWhiteSpace(TexturePath))
+        {
+            ImGui.SameLine();
+
+            if (ImGui.Button("Remove Texture")) ChangeTexture("");
+
+            if (AssetPath.Resolve(TexturePath) is not { } resolvedPath)
+                ImGui.TextWrapped("Invalid texture path. Using a soft circle.");
+            else if (!TextureManager.TryGet(TexturePath, out _) && TextureManager.GetError(resolvedPath) is { } error)
+            {
+                ImGui.TextWrapped(error);
+                ImGui.TextWrapped("Using a soft circle until the texture can be loaded.");
+
+                if (ImGui.Button("Retry texture loading")) TextureManager.Retry(resolvedPath);
+            }
+        }
+
+        if (_texturePicker.DrawPicker() is { } path && path != TexturePath) ChangeTexture(path);
+    }
+
+    private void ChangeTexture(string path)
+    {
+        Inspector.FinishEdit();
+        CommandManager.Do(new ChangeValueCommand<string>(value => TexturePath = value, TexturePath, path));
     }
 
     private static void EditRange(string label, Func<Vector2> get, Action<Vector2> set, float minimum, float maximum)

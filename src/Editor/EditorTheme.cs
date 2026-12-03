@@ -28,6 +28,9 @@ internal static class EditorTheme
     public static readonly Color SelectedSunMarker = Color.Yellow;
     public static readonly Color SelectedModelWireframe = Color.Orange;
     public static readonly Color ParticleEmissionOutline = Color.SkyBlue;
+    public const float ParticleGradientHeight = 1.5f;
+    public const float ParticleGradientMarkerSize = 0.65f;
+    public const float ParticleGradientMarkerInset = 2f;
 
     public static void Apply(float dpiScale)
     {
