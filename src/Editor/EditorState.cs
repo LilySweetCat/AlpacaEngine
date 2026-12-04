@@ -1,8 +1,10 @@
 using System.Numerics;
 using System.Text.Json;
 using AlpacaEngine.Commands;
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
+using AlpacaEngine.GameObjects.Components.Particle;
 using AlpacaEngine.Managers;
 using Raylib_cs;
 using AlpacaEngine.Rendering;
@@ -26,7 +28,7 @@ public static class EditorState
 
             if (ReferenceEquals(field, value)) return;
 
-            Gizmo.Gizmo.Cancel(true);
+            Windows.Viewport.Gizmo.Gizmo.Cancel(true);
             Inspector.FinishEdit();
             SceneSettingsWindow.FinishEdit();
             CommandManager.Clear();
@@ -235,7 +237,7 @@ public static class EditorState
 
         if (SelectedObjects.SequenceEqual(selection)) return;
 
-        Gizmo.Gizmo.Cancel(true);
+        Windows.Viewport.Gizmo.Gizmo.Cancel(true);
         Inspector.FinishEdit();
         Selection.Clear();
         Selection.AddRange(selection);
@@ -247,7 +249,7 @@ public static class EditorState
 
         if (remaining.Length == SelectedObjects.Count) return;
 
-        Gizmo.Gizmo.Cancel(true);
+        Windows.Viewport.Gizmo.Gizmo.Cancel(true);
         Inspector.FinishEdit(record: false);
         Selection.Clear();
         Selection.AddRange(remaining);
@@ -265,7 +267,7 @@ public static class EditorState
             return;
         }
 
-        Gizmo.Gizmo.Cancel(true);
+        Windows.Viewport.Gizmo.Gizmo.Cancel(true);
         Inspector.FinishEdit();
         CommandManager.Do(new DuplicateObjectsCommand(CurrentScene, SelectedObjects));
     }
@@ -339,7 +341,7 @@ public static class EditorState
         var scene = CurrentScene;
         CommandManager.Do(new ChangeValueCommand<List<GameObject>>(
             objects => scene.GameObjects = objects, scene.GameObjects,
-            new List<GameObject>(scene.GameObjects) { gameObject }));
+            [..scene.GameObjects, gameObject]));
         Selected = gameObject;
     }
 
@@ -376,7 +378,7 @@ public static class EditorState
         {
             if (objects.Contains(target))
             {
-                Gizmo.Gizmo.Cancel(true);
+                Windows.Viewport.Gizmo.Gizmo.Cancel(true);
                 Inspector.FinishEdit();
 
                 var remaining = new List<GameObject>(objects);

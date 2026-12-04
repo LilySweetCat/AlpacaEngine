@@ -1,11 +1,13 @@
 using System.Numerics;
 using AlpacaEngine.Commands;
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
+using AlpacaEngine.GameObjects.Components.Particle;
 using AlpacaEngine.Managers;
 using ImGuiNET;
 
-namespace AlpacaEngine.Editor;
+namespace AlpacaEngine.Editor.EditorComponents;
 
 internal sealed class ParticleGradientEditor
 {

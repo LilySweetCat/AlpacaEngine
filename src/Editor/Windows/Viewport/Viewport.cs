@@ -3,7 +3,7 @@ using ImGuiNET;
 using Raylib_cs;
 using rlImGui_cs;
 
-namespace AlpacaEngine.Editor.Viewport;
+namespace AlpacaEngine.Editor.Windows.Viewport;
 
 public static class Viewport
 {
@@ -15,7 +15,7 @@ public static class Viewport
         if (!ImGui.Begin("3D Viewport"))
         {
             IsFocused = false;
-            Gizmo.Gizmo.Cancel();
+            Windows.Viewport.Gizmo.Gizmo.Cancel();
             EditorState.ViewportHovered = false;
             ImGui.End();
             return;
@@ -47,7 +47,7 @@ public static class Viewport
         var mouse = ImGui.GetMousePos();
 
         // Ctrl-click belongs to selection, even when the cursor is over a gizmo handle.
-        var gizmoUsed = Gizmo.Gizmo.Draw(ImGui.GetIO().KeyCtrl && !Gizmo.Gizmo.IsDragging ? null : EditorState.Selected,
+        var gizmoUsed = Windows.Viewport.Gizmo.Gizmo.Draw(ImGui.GetIO().KeyCtrl && !Windows.Viewport.Gizmo.Gizmo.IsDragging ? null : EditorState.Selected,
             EditorState.CurrentCamera, imageMin, imageMax, hovered);
 
         // A plain click (no gizmo, no camera orbit with Alt) picks the object under the cursor.
@@ -85,7 +85,7 @@ public static class Viewport
     internal static void HandleDelete()
     {
         if (ImGui.IsWindowFocused() && !ImGui.IsAnyItemActive()
-            && !ImGui.GetIO().WantTextInput && !Gizmo.Gizmo.IsDragging
+            && !ImGui.GetIO().WantTextInput && !Windows.Viewport.Gizmo.Gizmo.IsDragging
             && !ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopupId | ImGuiPopupFlags.AnyPopupLevel)
             && ImGui.IsKeyPressed(ImGuiKey.Delete, false)
             && EditorState.Selected != null)

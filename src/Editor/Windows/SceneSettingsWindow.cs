@@ -2,7 +2,7 @@ using System.Numerics;
 using AlpacaEngine.Managers;
 using ImGuiNET;
 
-namespace AlpacaEngine.Editor;
+namespace AlpacaEngine.Editor.Windows;
 
 public static class SceneSettingsWindow
 {

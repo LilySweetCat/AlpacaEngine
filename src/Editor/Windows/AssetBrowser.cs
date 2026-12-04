@@ -1,11 +1,11 @@
 using System.Numerics;
 using System.Text.Json;
+using AlpacaEngine.Logging;
 using AlpacaEngine.Managers;
 using ImGuiNET;
 using Raylib_cs;
-using AlpacaEngine.Logging;
 
-namespace AlpacaEngine.Editor;
+namespace AlpacaEngine.Editor.Windows;
 
 internal sealed class AssetBrowser
 {

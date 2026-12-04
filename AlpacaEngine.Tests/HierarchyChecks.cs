@@ -3,7 +3,7 @@
 using System.Numerics;
 using AlpacaEngine;
 using AlpacaEngine.Editor;
-using AlpacaEngine.Editor.Hierarchy;
+using AlpacaEngine.Editor.Windows.Hierarchy;
 using AlpacaEngine.Extensions;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.Managers;

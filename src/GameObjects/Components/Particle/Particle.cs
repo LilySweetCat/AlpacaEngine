@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace AlpacaEngine.GameObjects.Components;
+namespace AlpacaEngine.GameObjects.Components.Particle;
 
 // Runtime state only; the component serializes settings, not living particles.
 internal struct Particle

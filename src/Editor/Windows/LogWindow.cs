@@ -2,7 +2,7 @@ using System.Numerics;
 using AlpacaEngine.Logging;
 using ImGuiNET;
 
-namespace AlpacaEngine.Editor;
+namespace AlpacaEngine.Editor.Windows;
 
 public static class LogWindow
 {

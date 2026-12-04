@@ -1,5 +1,6 @@
 using System.Numerics;
 using AlpacaEngine.Editor;
+using AlpacaEngine.Editor.Windows;
 using ImGuiNET;
 
 namespace AlpacaEngine.GameObjects.Components;

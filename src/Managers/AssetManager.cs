@@ -2,7 +2,7 @@ using AlpacaEngine.Editor;
 
 namespace AlpacaEngine.Managers;
 
-internal static class AssetPath
+internal static class AssetManager
 {
     internal static string? Resolve(string path)
     {

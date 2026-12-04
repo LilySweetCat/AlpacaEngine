@@ -2,11 +2,13 @@ using System.Numerics;
 using System.Text.Json.Serialization;
 using AlpacaEngine.Commands;
 using AlpacaEngine.Editor;
+using AlpacaEngine.Editor.EditorComponents;
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.Managers;
-using Raylib_cs;
 using ImGuiNET;
+using Raylib_cs;
 
-namespace AlpacaEngine.GameObjects.Components;
+namespace AlpacaEngine.GameObjects.Components.Particle;
 
 public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
 {
@@ -38,7 +40,7 @@ public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
     public bool Prewarm = true;
     public int MaxParticles = 2000;
 
-    private readonly List<Particle> _particles = [];
+    private readonly List<Components.Particle.Particle> _particles = [];
     private readonly Random _random = new();
     private bool _started;
     private double _pendingTime;
@@ -47,7 +49,7 @@ public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
     private readonly AssetBrowser _texturePicker = new(TextureManager.SupportedExtensions, "Select particle texture");
     private readonly ParticleGradientEditor _gradientEditor = new();
 
-    internal IReadOnlyList<Particle> Particles => _particles;
+    internal IReadOnlyList<Components.Particle.Particle> Particles => _particles;
 
     public IComponent Copy() => new ParticleSystemComponent
     {
@@ -155,7 +157,7 @@ public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
                 0,
                 Sample(new Vector2(-0.5f, 0.5f)) * EmissionSize.Y);
 
-            _particles.Add(new Particle
+            _particles.Add(new Components.Particle.Particle
             {
                 Position = Vector3.Transform(localPosition, owner.WorldMatrix),
                 Velocity = Velocity,
@@ -200,10 +202,10 @@ public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
         return points[^1].Y;
     }
 
-    internal float GetSize(Particle particle) => particle.InitialSize
-        * MathF.Max(0, Evaluate(SizeOverLifetime, particle.Age / particle.Lifetime));
+    internal float GetSize(Components.Particle.Particle particle) => particle.InitialSize
+                                                                     * MathF.Max(0, Evaluate(SizeOverLifetime, particle.Age / particle.Lifetime));
 
-    internal Vector4 GetColor(Particle particle)
+    internal Vector4 GetColor(Components.Particle.Particle particle)
     {
         var time = Math.Clamp(particle.Age / particle.Lifetime, 0, 1);
         var color = EvaluateColor(ColorOverLifetime, time);
@@ -340,7 +342,7 @@ public class ParticleSystemComponent : IComponent, IJsonOnDeserialized
 
             if (ImGui.Button("Remove Texture")) ChangeTexture("");
 
-            if (AssetPath.Resolve(TexturePath) is not { } resolvedPath)
+            if (AssetManager.Resolve(TexturePath) is not { } resolvedPath)
                 ImGui.TextWrapped("Invalid texture path. Using a soft circle.");
             else if (!TextureManager.TryGet(TexturePath, out _) && TextureManager.GetError(resolvedPath) is { } error)
             {

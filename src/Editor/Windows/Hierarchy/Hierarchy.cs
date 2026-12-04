@@ -5,7 +5,7 @@ using AlpacaEngine.Managers;
 using ImGuiNET;
 using Raylib_cs;
 
-namespace AlpacaEngine.Editor.Hierarchy;
+namespace AlpacaEngine.Editor.Windows.Hierarchy;
 
 public static class Hierarchy
 {
@@ -59,7 +59,7 @@ public static class Hierarchy
         FinishDragDrop();
 
         if (ImGui.IsWindowFocused() && !ImGui.IsAnyItemActive()
-            && !ImGui.GetIO().WantTextInput && !Gizmo.Gizmo.IsDragging
+            && !ImGui.GetIO().WantTextInput && !Viewport.Gizmo.Gizmo.IsDragging
             && !_openRenamePopup && !ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopupId)
             && ImGui.IsKeyPressed(ImGuiKey.Delete, false))
             deleteTarget = EditorState.Selected;
@@ -280,7 +280,7 @@ public static class Hierarchy
         // Apply only after drawing the whole tree, never while enumerating its lists.
         if (_pendingMove != null)
         {
-            Gizmo.Gizmo.Cancel(true);
+            Viewport.Gizmo.Gizmo.Cancel(true);
             Inspector.FinishEdit();
             CommandManager.Do(_pendingMove);
         }

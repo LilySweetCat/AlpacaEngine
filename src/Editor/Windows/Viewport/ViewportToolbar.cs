@@ -1,8 +1,8 @@
 using System.Numerics;
 using ImGuiNET;
-using TransformGizmo = AlpacaEngine.Editor.Gizmo.Gizmo;
+using TransformGizmo = AlpacaEngine.Editor.Windows.Viewport.Gizmo.Gizmo;
 
-namespace AlpacaEngine.Editor.Viewport;
+namespace AlpacaEngine.Editor.Windows.Viewport;
 
 internal static class ViewportToolbar
 {
@@ -55,8 +55,8 @@ internal static class ViewportToolbar
 
         if (ImGui.BeginPopup("ViewportOptions"))
         {
-            if (ImGui.MenuItem("Show statistics", "", Viewport.ShowStatistics))
-                Viewport.ShowStatistics = !Viewport.ShowStatistics;
+            if (ImGui.MenuItem("Show statistics", "", Windows.Viewport.Viewport.ShowStatistics))
+                Windows.Viewport.Viewport.ShowStatistics = !Windows.Viewport.Viewport.ShowStatistics;
 
             ImGui.EndPopup();
         }

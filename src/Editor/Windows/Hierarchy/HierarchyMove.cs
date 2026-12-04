@@ -3,7 +3,7 @@ using AlpacaEngine.Commands;
 using AlpacaEngine.Extensions;
 using AlpacaEngine.GameObjects;
 
-namespace AlpacaEngine.Editor.Hierarchy;
+namespace AlpacaEngine.Editor.Windows.Hierarchy;
 
 internal static class HierarchyMove
 {

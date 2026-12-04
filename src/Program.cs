@@ -1,7 +1,8 @@
 using System.Numerics;
 using AlpacaEngine.Editor;
-using AlpacaEngine.Editor.Gizmo;
-using AlpacaEngine.Editor.Hierarchy;
+using AlpacaEngine.Editor.Windows;
+using AlpacaEngine.Editor.Windows.Hierarchy;
+using AlpacaEngine.Editor.Windows.Viewport.Gizmo;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.Rendering;
 using Raylib_cs;

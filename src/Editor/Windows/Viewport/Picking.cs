@@ -4,7 +4,7 @@ using AlpacaEngine.GameObjects.Components;
 using AlpacaEngine.Rendering;
 using Raylib_cs;
 
-namespace AlpacaEngine.Editor.Viewport;
+namespace AlpacaEngine.Editor.Windows.Viewport;
 
 // Mouse-to-object selection in the 3D viewport.
 public static class Picking

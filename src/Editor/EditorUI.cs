@@ -1,3 +1,4 @@
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.Managers;
 using ImGuiNET;
 using AlpacaEngine.Logging;
@@ -15,14 +16,14 @@ public static class EditorUI
         DrawTopMenu();
 
         // PANEL A: Hierarchy
-        Hierarchy.Hierarchy.Render();
+        Windows.Hierarchy.Hierarchy.Render();
 
         // PANEL B: Inspector
         Inspector.Render();
         SceneSettingsWindow.Render();
 
         // PANEL C: 3D Viewport
-        Viewport.Viewport.Render();
+        Windows.Viewport.Viewport.Render();
 
         // PANEL D: Assets browser
         AssetBrowser.Render();
@@ -35,7 +36,7 @@ public static class EditorUI
     internal static void HandleShortcuts()
     {
         // Active widgets keep their own Undo (notably InputText); do not interrupt a drag.
-        if (ImGui.IsAnyItemActive() || ImGui.GetIO().WantTextInput || Gizmo.Gizmo.IsDragging
+        if (ImGui.IsAnyItemActive() || ImGui.GetIO().WantTextInput || Windows.Viewport.Gizmo.Gizmo.IsDragging
             || ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopupId | ImGuiPopupFlags.AnyPopupLevel)) return;
         
         if (ImGui.GetIO().KeyCtrl)
@@ -46,7 +47,7 @@ public static class EditorUI
         }
         else if (ImGui.GetIO().KeyShift)
         {
-            if (ImGui.IsKeyPressed(ImGuiKey.D, false) && (Hierarchy.Hierarchy.IsFocused || Viewport.Viewport.IsFocused))
+            if (ImGui.IsKeyPressed(ImGuiKey.D, false) && (Windows.Hierarchy.Hierarchy.IsFocused || Windows.Viewport.Viewport.IsFocused))
                 EditorState.DuplicateSelection();
         }
     }
@@ -82,7 +83,7 @@ public static class EditorUI
 
             if (!canRedo) ImGui.EndDisabled();
 
-            var canDuplicate = EditorState.SelectedObjects.Count > 0 && !Gizmo.Gizmo.IsDragging;
+            var canDuplicate = EditorState.SelectedObjects.Count > 0 && !Windows.Viewport.Gizmo.Gizmo.IsDragging;
             ImGui.BeginDisabled(!canDuplicate);
 
             if (ImGui.MenuItem("Duplicate", "Shift+D")) EditorState.DuplicateSelection();

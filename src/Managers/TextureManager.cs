@@ -28,7 +28,7 @@ public static class TextureManager
     {
         texture = default;
 
-        if (AssetPath.Resolve(path) is not { } resolvedPath) return false;
+        if (AssetManager.Resolve(path) is not { } resolvedPath) return false;
 
         if (Textures.TryGetValue(resolvedPath, out texture)) return true;
 

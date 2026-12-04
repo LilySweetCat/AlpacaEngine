@@ -4,7 +4,7 @@ using System.Numerics;
 using AlpacaEngine;
 using AlpacaEngine.Extensions;
 using AlpacaEngine.Editor;
-using AlpacaEngine.Editor.Hierarchy;
+using AlpacaEngine.Editor.Windows.Hierarchy;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
 using AlpacaEngine.Managers;

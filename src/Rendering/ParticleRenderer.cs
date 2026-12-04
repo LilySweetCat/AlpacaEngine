@@ -1,6 +1,6 @@
 using System.Numerics;
 using AlpacaEngine.GameObjects;
-using AlpacaEngine.GameObjects.Components;
+using AlpacaEngine.GameObjects.Components.Particle;
 using AlpacaEngine.Managers;
 using Raylib_cs;
 

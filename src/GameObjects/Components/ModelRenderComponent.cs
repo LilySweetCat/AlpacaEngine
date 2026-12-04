@@ -1,6 +1,7 @@
 using System.Numerics;
 using AlpacaEngine.Commands;
 using AlpacaEngine.Editor;
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.Managers;
 using AlpacaEngine.Rendering;
 using ImGuiNET;
@@ -53,7 +54,7 @@ public class ModelRenderComponent : IComponent
 
         if (string.IsNullOrWhiteSpace(ModelPath)) ImGui.TextDisabled("No model selected");
 
-        else if (AssetPath.Resolve(ModelPath) is not { } resolvedPath) ImGui.TextWrapped("Invalid model path.");
+        else if (AssetManager.Resolve(ModelPath) is not { } resolvedPath) ImGui.TextWrapped("Invalid model path.");
 
         else if (ModelManager.GetError(resolvedPath) is { } error)
         {
@@ -132,7 +133,7 @@ public class ModelRenderComponent : IComponent
     {
         if (string.IsNullOrEmpty(path)) return;
 
-        if (AssetPath.Resolve(path) is not { } resolvedPath)
+        if (AssetManager.Resolve(path) is not { } resolvedPath)
         {
             ImGui.TextWrapped("Invalid texture path.");
             return;
@@ -189,7 +190,7 @@ public class ModelRenderComponent : IComponent
     public bool TryGetModel(out Model model)
     {
         model = default;
-        return !string.IsNullOrWhiteSpace(ModelPath) && AssetPath.Resolve(ModelPath) is { } path
+        return !string.IsNullOrWhiteSpace(ModelPath) && AssetManager.Resolve(ModelPath) is { } path
                                                      && ModelManager.TryGet(path, out model);
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AlpacaEngine.GameObjects.Components.Particle;
 
 namespace AlpacaEngine.GameObjects.Components;
 

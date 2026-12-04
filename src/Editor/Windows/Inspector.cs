@@ -1,9 +1,10 @@
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
+using AlpacaEngine.GameObjects.Components.Particle;
 using AlpacaEngine.Managers;
 using ImGuiNET;
 
-namespace AlpacaEngine.Editor;
+namespace AlpacaEngine.Editor.Windows;
 
 public static class Inspector
 {

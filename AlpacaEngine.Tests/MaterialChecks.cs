@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Text.Json;
 using AlpacaEngine;
 using AlpacaEngine.Editor;
+using AlpacaEngine.Editor.Windows;
 using AlpacaEngine.GameObjects;
 using AlpacaEngine.GameObjects.Components;
 using AlpacaEngine.Managers;
