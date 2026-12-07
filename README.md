@@ -1,43 +1,43 @@
 # AlpacaEngine
 
-AlpacaEngine — учебный 3D-движок и редактор сцен на C#. Это хобби-проект, из которого со временем хочется вырастить основу для небольшой игры в духе середины эпохи PlayStation 2 и начала эпохи PlayStation 3. Проект в разработке.
+AlpacaEngine is an educational 3D engine and scene editor built in C#. It is a hobby project that I intend to evolve into a foundation for a small-scale game, inspired by the aesthetic and feel of the mid-PlayStation 2 to early-PlayStation 3 era. The project is currently under development.
 
-## Что уже есть
+## Current Features
 
-- Иерархия объектов с перетаскиванием, множественным выделением и дублированием. Свойства объектов и их компонентов редактируются в **Inspector**.
-- 3D-вьюпорт с инструментами перемещения, вращения и масштабирования. Можно менять систему координат и точку, вокруг которой выполняется преобразование.
-- Браузер ресурсов и сохранение сцен в файлы `.scene`.
-- Загрузка 3D-моделей, настройка цветов и текстур материалов, направленный свет и системы частиц.
+- An object hierarchy that supports drag-and-drop, multi-selection, and duplication. Object and component properties can be edited via the **Inspector**.
+- A 3D viewport equipped with translation, rotation, and scaling tools. You can toggle between coordinate systems and adjust the pivot point for transformations.
+- An asset browser and the ability to save scenes as `.scene` files.
+- Support for loading 3D models, configuring material colors and textures, directional lighting, and particle systems.
 
-## Запуск
+## Getting Started
 
-Установите [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) и выполните из корня репозитория:
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and run the following command from the repository root:
 
 ```sh
 dotnet run --project AlpacaEngine.csproj
 ```
 
-По умолчанию панель **Assets** показывает текущую папку. Чтобы хранить сцены и модели отдельно от исходников движка, передайте путь к существующей папке проекта. Пример для Windows:
+By default, the **Assets** panel displays the current directory. To keep your scenes and models separate from the engine source code, you can specify the path to an existing project folder. Example for Windows:
 
 ```powershell
 dotnet run --project AlpacaEngine.csproj -- --proj "C:\Projects\MyGame"
 ```
 
-## Первая сцена
+## Creating Your First Scene
 
-1. Нажмите правой кнопкой мыши на свободном месте в **Assets** и выберите **New Scene**. Дважды щёлкните по файлу `.scene`, чтобы открыть его.
-2. В **Hierarchy** нажмите правой кнопкой мыши на свободном месте и выберите **Add Particle**. Выделите добавленный объект, чтобы увидеть настройки частиц в **Inspector**.
-3. В 3D-вьюпорте нажмите `W`, `E` или `R`, чтобы выбрать перемещение, вращение или масштабирование. Потяните за цветную ось выбранного объекта. Удерживайте правую кнопку мыши над вьюпортом, чтобы управлять камерой.
-4. Сохраните изменения через **Scene → Save Scene**. Команды **Edit → Undo** и **Edit → Redo** позволяют отменить и повторить, например, перемещение объекта.
+1. Right-click in an empty space within the **Assets** panel and select **New Scene**. Double-click the `.scene` file to open it.
+2. In the **Hierarchy** panel, right-click in an empty space and select **Add Particle**. Select the newly added object to view its particle settings in the **Inspector**.
+3. In the 3D viewport, press `W`, `E`, or `R` to switch between translation, rotation, and scaling tools. Drag the colored axis of the selected object. Hold the right mouse button while in the viewport to control the camera.
+4. Save your changes via **Scene → Save Scene**. The **Edit → Undo** and **Edit → Redo** commands allow you to undo or redo actions, such as moving an object.
 
-## Проверки
+## Tests
 
-Проект проверок запускается как консольное приложение из корня репозитория:
+The test project can be run as a console application from the repository root:
 
 ```sh
 dotnet run --project AlpacaEngine.Tests/AlpacaEngine.Tests.csproj
 ```
 
-## Технологии
+## Technologies
 
-Рендеринг использует raylib через Raylib-cs. Интерфейс редактора построен на Dear ImGui через ImGui.NET и rlImgui-cs.
+Rendering is handled by raylib via Raylib-cs. The editor interface is built using Dear ImGui, via ImGui.NET and rlImgui-cs.
