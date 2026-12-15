@@ -95,8 +95,13 @@ public static class EditorUI
 
         if (ImGui.BeginMenu("Editor"))
         {
+            ImGui.MenuItem("Hierarchy", "", ref Windows.Hierarchy.Hierarchy.IsOpen);
+            ImGui.MenuItem("Inspector", "", ref Inspector.IsOpen);
+            ImGui.MenuItem("3D Viewport", "", ref Windows.Viewport.Viewport.IsOpen);
+            ImGui.MenuItem("Assets", "", ref AssetBrowser.IsOpen);
             ImGui.MenuItem("Scene Settings", "", ref SceneSettingsWindow.IsOpen);
             ImGui.MenuItem("Logs", "", ref LogWindow.IsOpen);
+
             ImGui.EndMenu();
         }
 

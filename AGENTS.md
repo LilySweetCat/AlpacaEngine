@@ -30,23 +30,7 @@ Explain what changed, why it works, and how it was checked. Connect the explanat
 Offer one small, optional code modification that checks understanding of the feature. State the expected observable effect and supply any APIs, formulas, or terminology needed to attempt it. Leave the exercise's solution for the user to discover unless she asks for it. Skip the exercise when she explicitly wants only task completion.
 
 ## Writing Code
-Follow the KISS ("Keep It Simple, Stupid"), DRY("Don't Repeat Yourself") and YAGNI ("You Ain't Gonna Need It") principles.
-Strive to write simple, readable code. Keep in mind that the user might want to modify or improve the code herself later.
-For example:
-- Add empty lines before and after `if` statements;
-- Add empty lines before and after methods/functions;
-- Add empty lines before and after `for` and `foreach` blocks;
-- Separate logical groups of variable declarations with empty lines; keep related `var` declarations together without empty lines between them;
-- Group fields by access modifier (for example, `public` and `private`), with an empty line between groups. Within each access group, place non-`readonly` fields before `readonly` fields and separate them with an empty line;
-- Don't forget to add comment if you to add magic number;
-- Break the code into logical blocks using empty lines and separate methods;
-- Name variables and methods so that their names clearly reflect their purpose;
-- Write code comments in English.
-
-## Editor appearance
-Keep editor appearance settings (colors, opacity, rounding, and spacing) in `src/Editor/EditorTheme.cs` rather than hardcoding them in panels or drawing methods.
-Reuse the current ImGui style colors and sizes when appropriate.
-For custom elements such as viewport overlays, add clearly named values to `EditorTheme` and use them when drawing.
+Follow [code-rules.md](code-rules.md) when writing or editing code.
 
 ## Merge Request (MR) Instructions
 Do not create Merge Requests yourself—this should always be done by the user.

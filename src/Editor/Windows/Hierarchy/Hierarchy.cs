@@ -9,8 +9,10 @@ namespace AlpacaEngine.Editor.Windows.Hierarchy;
 
 public static class Hierarchy
 {
+    internal static bool IsOpen = true;
     internal static Texture2D GameObjectIcon;
     internal static bool IsFocused { get; private set; }
+
     private static GameObject? _renameTarget;
     private static Scene? _renameScene;
     private static string _renameName = "";
@@ -24,9 +26,14 @@ public static class Hierarchy
 
     public static void Render()
     {
-        if (!ImGui.Begin("Hierarchy"))
+        IsFocused = false;
+
+        if (!IsOpen) return;
+
+        var canDraw = ImGui.Begin("Hierarchy", ref IsOpen);
+
+        if (!canDraw || !IsOpen)
         {
-            IsFocused = false;
             ImGui.End();
             return;
         }

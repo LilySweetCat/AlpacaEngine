@@ -7,16 +7,23 @@ namespace AlpacaEngine.Editor.Windows.Viewport;
 
 public static class Viewport
 {
+    internal static bool IsOpen = true;
     internal static bool IsFocused { get; private set; }
     internal static bool ShowStatistics { get; set; }
 
     public static void Render()
     {
-        if (!ImGui.Begin("3D Viewport"))
+        if (!IsOpen)
         {
-            IsFocused = false;
-            Windows.Viewport.Gizmo.Gizmo.Cancel();
-            EditorState.ViewportHovered = false;
+            ResetInteraction();
+            return;
+        }
+
+        var canDraw = ImGui.Begin("3D Viewport", ref IsOpen);
+
+        if (!canDraw || !IsOpen)
+        {
+            ResetInteraction();
             ImGui.End();
             return;
         }
@@ -63,6 +70,13 @@ public static class Viewport
         HandleDelete();
 
         ImGui.End();
+    }
+
+    private static void ResetInteraction()
+    {
+        IsFocused = false;
+        Windows.Viewport.Gizmo.Gizmo.Cancel();
+        EditorState.ViewportHovered = false;
     }
 
     private static void DrawStatistics(Vector2 imageMin, Vector2 imageMax)

@@ -9,6 +9,8 @@ namespace AlpacaEngine.Editor.Windows;
 
 internal sealed class AssetBrowser
 {
+    internal static bool IsOpen = true;
+
     private static readonly AssetBrowser Main = new();
     private readonly IReadOnlySet<string>? _extensions;
     private readonly string _pickerTitle;
@@ -121,8 +123,12 @@ internal sealed class AssetBrowser
 
     public static void Render()
     {
+        if (!IsOpen) return;
+
         // ImGui requires End even when Begin returns false (for example, for a collapsed window).
-        if (!ImGui.Begin("Assets"))
+        var canDraw = ImGui.Begin("Assets", ref IsOpen);
+
+        if (!canDraw || !IsOpen)
         {
             ImGui.End();
             return;

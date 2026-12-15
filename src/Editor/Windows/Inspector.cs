@@ -8,16 +8,22 @@ namespace AlpacaEngine.Editor.Windows;
 
 public static class Inspector
 {
+    internal static bool IsOpen = true;
+
     private static GameObject? _editTarget;
     private static string? _editProperty;
     private static Action? _finishEdit;
 
     public static void Render()
     {
-        // Another panel changed the selection: close the pending edit of the old object first.
-        if (_editTarget != EditorState.Selected) FinishEdit();
+        // Finish the active edit when the window is hidden or the selection changes.
+        if (!IsOpen || _editTarget != EditorState.Selected) FinishEdit();
 
-        if (!ImGui.Begin("Inspector"))
+        if (!IsOpen) return;
+
+        var canDraw = ImGui.Begin("Inspector", ref IsOpen);
+
+        if (!canDraw || !IsOpen)
         {
             FinishEdit();
             ImGui.End();
